@@ -41,6 +41,9 @@ The pyannote models are free but *gated*: you must accept their conditions once.
 2. Open each of these model pages while logged in:
    - <https://huggingface.co/pyannote/speaker-diarization-3.1>
    - <https://huggingface.co/pyannote/segmentation-3.0>
+   - <https://huggingface.co/pyannote/speaker-diarization-community-1> (needed with
+     pyannote 4.x, which the Docker images use: it loads part of the model from this
+     repository even when the 3.1 pipeline is selected)
 
    At the **top of the model page**, above the model card, there is a box saying
    *"You need to agree to share your contact information to access this model"*.
@@ -55,9 +58,11 @@ The pyannote models are free but *gated*: you must accept their conditions once.
    export HF_TOKEN=hf_xxxxxxxxxxxxxxxxx
    ```
 
-If you choose another pipeline with `--diarization-model` (for example
-`pyannote/speaker-diarization-community-1` with pyannote 4.x), accept its conditions
-too. Without a token you can still transcribe with `--no-diarize`.
+If you choose another pipeline with `--diarization-model`, accept its conditions too.
+Without a token you can still transcribe with `--no-diarize`.
+
+The token is needed on every run with diarization, even once the models are cached,
+because pyannote checks access to the gated repositories.
 
 The Whisper models are public and need no token.
 

@@ -24,15 +24,35 @@ log = logging.getLogger(__name__)
 
 DEFAULT_DIARIZATION_MODEL = "pyannote/speaker-diarization-3.1"
 
+#: pyannote 4.x always loads the PLDA weights from this repository, even when the
+#: requested pipeline is speaker-diarization-3.1, so its conditions must be accepted too.
+PYANNOTE4_SHARED_MODEL = "pyannote/speaker-diarization-community-1"
+
 GATED_HELP = """\
 Could not load the diarization pipeline '{model}'.
 pyannote models are gated on Hugging Face. To use them:
   1. create a free account on https://huggingface.co and a read token at
      https://huggingface.co/settings/tokens
-  2. open https://huggingface.co/{model} and https://huggingface.co/pyannote/segmentation-3.0
-     and accept the conditions (form at the top of each model page, "Agree and access")
+  2. open these pages and accept the conditions (form at the top of each model page,
+     "Agree and access repository"):
+{pages}
   3. pass the token with --hf-token or the HF_TOKEN environment variable
 Or run with --no-diarize to skip speaker recognition."""
+
+
+def gated_models(model: str, major: int) -> list[str]:
+    """Hugging Face repositories whose conditions must be accepted for ``model``."""
+    models = [model]
+    if model == DEFAULT_DIARIZATION_MODEL:
+        models.append("pyannote/segmentation-3.0")
+    if major >= 4 and PYANNOTE4_SHARED_MODEL not in models:
+        models.append(PYANNOTE4_SHARED_MODEL)
+    return models
+
+
+def gated_help(model: str, major: int) -> str:
+    pages = "\n".join(f"     - https://huggingface.co/{m}" for m in gated_models(model, major))
+    return GATED_HELP.format(model=model, pages=pages)
 
 
 class DiarizationError(RuntimeError):
@@ -81,9 +101,9 @@ def load_pipeline(model: str, token: str | None, device: str) -> Any:
                 model, **token_kwargs(token, 3 if major >= 4 else 4)
             )
     except Exception as exc:
-        raise DiarizationError(f"{GATED_HELP.format(model=model)}\n\nCause: {exc}") from exc
+        raise DiarizationError(f"{gated_help(model, major)}\n\nCause: {exc}") from exc
     if pipeline is None:
-        raise DiarizationError(GATED_HELP.format(model=model))
+        raise DiarizationError(gated_help(model, major))
 
     import torch
 
