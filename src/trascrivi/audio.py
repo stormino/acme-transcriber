@@ -6,8 +6,10 @@ import shutil
 import subprocess
 import threading
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-import numpy as np
+if TYPE_CHECKING:
+    import numpy as np
 
 SAMPLE_RATE = 16_000
 
@@ -53,6 +55,8 @@ def decode(path: Path, sample_rate: int = SAMPLE_RATE, filters: str | None = Non
     The PCM stream is read from ffmpeg's stdout into a growable buffer; the
     returned array is writable (``torch.from_numpy`` can use it without copying).
     """
+    import numpy as np
+
     if shutil.which("ffmpeg") is None:
         raise AudioError("ffmpeg not found in PATH: install it (e.g. 'apt install ffmpeg').")
     if not path.is_file():
