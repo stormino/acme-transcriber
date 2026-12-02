@@ -21,7 +21,7 @@ jobs:
           - dockerfile: Dockerfile.gpu
             suffix: "-gpu"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Free disk space (CUDA/torch layers are large)
         if: matrix.suffix == '-gpu'
